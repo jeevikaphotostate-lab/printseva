@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Provider Admin Panel</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            display: flex;
+            background-color: #f4f6f9;
+            height: 100vh;
+            color: #333;
+        }
+        /* Sidebar layout */
+        .sidebar {
+            width: 260px;
+            background-color: #1e293b;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+        .sidebar-brand {
+            padding: 10px 20px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+            color: #38bdf8;
+        }
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 20px;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: #334155;
+            color: white;
+            border-left: 4px solid #38bdf8;
+        }
+        /* Main Container */
+        .main-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .header {
+            background-color: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .wallet-badge {
+            background-color: #ecfdf5;
+            color: #065f46;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            border: 1px solid #a7f3d0;
+        }
+        .content {
+            padding: 30px;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1e293b;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 8px;
+        }
+        /* Form Styling */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            color: #64748b;
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        .btn {
+            background-color: #0284c7;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            width: 100%;
+            font-size: 1rem;
+        }
+        .btn:hover {
+            background-color: #0369a1;
+        }
+        /* QR Code display area */
+        .qr-display {
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+        .qr-display img {
+            max-width: 180px;
+            border: 4px solid #f1f5f9;
+            border-radius: 8px;
+            padding: 10px;
+            background: white;
+        }
+        .timer {
+            font-size: 0.85rem;
+            color: #ef4444;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">B2B Service Panel</div>
+        <div class="sidebar-menu">
+            <a href="#" class="active">Dashboard</a>
+            <a href="#">Verification Services</a>
+            <a href="#">Utility Payments</a>
+            <a href="#">Wallet History</a>
+            <a href="#">Support Ticket</a>
+        </div>
+    </div>
+
+    <div class="main-panel">
+        <div class="header">
+            <h2>Wallet Dashboard</h2>
+            <div class="wallet-badge" id="currentBalance">Wallet Balance: ₹540.00</div>
+        </div>
+        
+        <div class="content">
+            <div class="grid-container">
+                
+                <div class="card">
+                    <div class="card-title">Instant Wallet Recharge</div>
+                    <div class="form-group">
+                        <label for="rechargeAmount">Amount (INR)</label>
+                        <input type="number" id="rechargeAmount" class="form-control" placeholder="Enter amount to add" min="10">
+                    </div>
+                    <button class="btn" onclick="generatePaymentQR()">Generate UPI QR Code</button>
+                    
+                    <div class="qr-display" id="qrContainer">
+                        <p style="font-size: 0.9rem; margin-bottom: 10px; color:#475569;">Scan using any UPI App (GPay, PhonePe, Paytm)</p>
+                        <img id="qrImage" src="" alt="UPI QR Code">
+                        <div class="timer" id="redirectMessage"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Data Validation Service</div>
+                    <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 15px;">
+                        Execute enterprise queries or standard service verification requests safely from this endpoint. Each transaction deducts token charges dynamically.
+                    </p>
+                    <div class="form-group">
+                        <label>Transaction/Reference ID</label>
+                        <input type="text" class="form-control" placeholder="E.g. TXN9832749" readonly value="TXN-MOCK-77491">
+                    </div>
+                    <button class="btn" style="background-color: #64748b;" disabled>Wallet Low - Add Funds</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration Parameters Provided by User
+        const config = {
+            upiAddress: "7027080269@ptyes",
+            merchantName: "Rekha Print Services",
+            redirectUrl: "https://rekhaprint.info/members/addmoney"
+        };
+
+        function generatePaymentQR() {
+            const amountInput = document.getElementById('rechargeAmount').value;
+            const qrContainer = document.getElementById('qrContainer');
+            const qrImage = document.getElementById('qrImage');
+            const redirectMessage = document.getElementById('redirectMessage');
+
+            if (!amountInput || amountInput <= 0) {
+                alert("Please enter a valid recharge amount.");
+                return;
+            }
+
+            // Step 1: Form generic structured string following standard UPI specifications
+            // format: upi://pay?pa=VPA&pn=NAME&am=AMOUNT&cu=CURRENCY
+            const upiString = `upi://pay?pa=${encodeURIComponent(config.upiAddress)}&pn=${encodeURIComponent(config.merchantName)}&am=${encodeURIComponent(amountInput)}&cu=INR`;
+
+            // Step 2: Use an open, public static charting endpoint to render the dynamic string securely
+            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiString)}`;
+
+            // Step 3: Populate target container elements
+            qrImage.src = qrApiUrl;
+            qrContainer.style.display = "block";
+            
+            // Set up counter for simulated check before executing redirect loop
+            let countdown = 5;
+            redirectMessage.innerText = `Simulating payment verification... Redirecting in ${countdown}s`;
+            
+            const interval = setInterval(() => {
+                countdown--;
+                if (countdown > 0) {
+                    redirectMessage.innerText = `Simulating payment verification... Redirecting in ${countdown}s`;
+                } else {
+                    clearInterval(interval);
+                    // Step 4: Securely execute external browser page change to verification link requested
+                    window.location.href = `${config.redirectUrl}?amt=${amountInput}&status=pending`;
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
